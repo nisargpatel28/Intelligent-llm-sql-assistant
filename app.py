@@ -80,12 +80,18 @@ def _sql_parentheses_are_balanced(sql: str) -> bool:
         char = sql[index]
         if quote:
             if char == quote:
-                if index + 1 < len(sql) and sql[index + 1] == quote:
+                if (
+                    quote != "]"
+                    and index + 1 < len(sql)
+                    and sql[index + 1] == quote
+                ):
                     index += 2
                     continue
                 quote = None
-        elif char in ("'", '"'):
+        elif char in ("'", '"', "`"):
             quote = char
+        elif char == "[":
+            quote = "]"
         elif char == '(':
             depth += 1
         elif char == ')':

@@ -82,6 +82,21 @@ def test_validate_sql_query_ignores_parentheses_inside_string_values():
     assert error is None
 
 
+@pytest.mark.parametrize(
+    "quoted_identifier",
+    ["[amount (gross]", "`amount (gross`"],
+)
+def test_validate_sql_query_ignores_parentheses_inside_quoted_identifiers(
+    quoted_identifier,
+):
+    is_valid, error = app.validate_sql_query(
+        f"SELECT {quoted_identifier} FROM fintech"
+    )
+
+    assert is_valid is True
+    assert error is None
+
+
 def test_validate_sql_query_rejects_unmatched_sql_parenthesis():
     is_valid, error = app.validate_sql_query(
         "SELECT (amount FROM fintech"
