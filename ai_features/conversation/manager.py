@@ -101,7 +101,8 @@ class ConversationManager:
         conn = sqlite3.connect(self.db_path)
         cursor = conn.cursor()
 
-        limit_clause = f"LIMIT {limit}" if limit else ""
+        limit_clause = "LIMIT ?" if limit is not None else ""
+        params = (user_id, limit) if limit is not None else (user_id,)
 
         cursor.execute(f"""
             SELECT role, content, timestamp, metadata
@@ -109,7 +110,7 @@ class ConversationManager:
             WHERE user_id = ?
             ORDER BY timestamp DESC
             {limit_clause}
-        """, (user_id,))
+        """, params)
 
         messages = []
         for row in cursor.fetchall():
