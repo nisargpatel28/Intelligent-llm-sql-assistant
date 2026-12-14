@@ -1,0 +1,24 @@
+import pytest
+
+from ai_features.suggestions.predictor import QueryPredictor
+
+
+@pytest.mark.parametrize(
+    ("current_query", "matching_query"),
+    [
+        ("%", "% complete"),
+        ("_", "_name"),
+        ("\\", "\\path"),
+    ],
+)
+def test_pattern_suggestions_treat_like_metacharacters_literally(
+    tmp_path, current_query, matching_query
+):
+    predictor = QueryPredictor(str(tmp_path / "history.db"))
+    user_id = "user-1"
+    for query in ("status report", "% complete", "_name", "\\path"):
+        predictor.record_query(user_id, query)
+
+    suggestions = predictor._get_pattern_suggestions(user_id, current_query)
+
+    assert [suggestion["query"] for suggestion in suggestions] == [matching_query]

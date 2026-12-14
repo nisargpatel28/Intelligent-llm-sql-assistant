@@ -116,14 +116,19 @@ class QueryPredictor:
 
         # Find queries that start with similar patterns
         current_lower = current_query.lower()
+        escaped_prefix = (
+            current_lower.replace("\\", "\\\\")
+            .replace("%", "\\%")
+            .replace("_", "\\_")
+        )
         cursor.execute("""
             SELECT DISTINCT query, COUNT(*) as frequency
             FROM query_history
-            WHERE user_id = ? AND query LIKE ?
+            WHERE user_id = ? AND query LIKE ? ESCAPE '\\'
             GROUP BY query
             ORDER BY frequency DESC
             LIMIT 5
-        """, (user_id, f"{current_lower}%"))
+        """, (user_id, f"{escaped_prefix}%"))
 
         for row in cursor.fetchall():
             suggestions.append({
