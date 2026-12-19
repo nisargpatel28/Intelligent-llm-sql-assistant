@@ -190,13 +190,18 @@ class ConversationManager:
         """Search conversation history for specific content"""
         conn = sqlite3.connect(self.db_path)
         cursor = conn.cursor()
+        escaped_query = (
+            query.replace("\\", "\\\\")
+            .replace("%", "\\%")
+            .replace("_", "\\_")
+        )
 
         cursor.execute("""
             SELECT role, content, timestamp, metadata
             FROM conversations
-            WHERE user_id = ? AND content LIKE ?
+            WHERE user_id = ? AND content LIKE ? ESCAPE '\\'
             ORDER BY timestamp DESC
-        """, (user_id, f"%{query}%"))
+        """, (user_id, f"%{escaped_query}%"))
 
         messages = []
         for row in cursor.fetchall():
