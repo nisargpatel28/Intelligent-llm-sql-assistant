@@ -22,3 +22,14 @@ def test_pattern_suggestions_treat_like_metacharacters_literally(
     suggestions = predictor._get_pattern_suggestions(user_id, current_query)
 
     assert [suggestion["query"] for suggestion in suggestions] == [matching_query]
+
+
+def test_pattern_suggestions_ignore_outer_whitespace(tmp_path):
+    predictor = QueryPredictor(str(tmp_path / "history.db"))
+    predictor.record_query("user-1", "Show transactions")
+
+    suggestions = predictor._get_pattern_suggestions("user-1", "  SHOW ")
+
+    assert [suggestion["query"] for suggestion in suggestions] == [
+        "show transactions"
+    ]

@@ -115,7 +115,7 @@ class QueryPredictor:
         cursor = conn.cursor()
 
         # Find queries that start with similar patterns
-        current_lower = current_query.lower()
+        current_lower = current_query.lower().strip()
         escaped_prefix = (
             current_lower.replace("\\", "\\\\")
             .replace("%", "\\%")
