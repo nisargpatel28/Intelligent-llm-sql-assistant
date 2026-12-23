@@ -98,6 +98,9 @@ class ConversationManager:
 
     def get_context(self, user_id: str, limit: Optional[int] = None) -> List[Dict]:
         """Get conversation context for a user"""
+        if limit is not None and limit < 0:
+            raise ValueError("Context limit must be non-negative")
+
         conn = sqlite3.connect(self.db_path)
         cursor = conn.cursor()
 

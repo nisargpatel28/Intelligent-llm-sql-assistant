@@ -11,6 +11,14 @@ def test_get_context_with_zero_limit_returns_no_messages(tmp_path):
     assert manager.get_context("user-1", limit=0) == []
 
 
+def test_get_context_rejects_negative_limit(tmp_path):
+    manager = ConversationManager(str(tmp_path / "conversation.db"))
+    manager.add_message("user-1", "user", "hello")
+
+    with pytest.raises(ValueError, match="Context limit must be non-negative"):
+        manager.get_context("user-1", limit=-1)
+
+
 @pytest.mark.parametrize(
     ("search_query", "matching_content"),
     [
