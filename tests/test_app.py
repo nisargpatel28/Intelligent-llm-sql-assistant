@@ -82,6 +82,16 @@ def test_validate_sql_query_ignores_parentheses_inside_string_values():
     assert error is None
 
 
+@pytest.mark.parametrize("value", ["update your card", "drop by tomorrow"])
+def test_validate_sql_query_allows_dangerous_keywords_in_string_values(value):
+    is_valid, error = app.validate_sql_query(
+        f"SELECT description FROM fintech WHERE description = '{value}'"
+    )
+
+    assert is_valid is True
+    assert error is None
+
+
 @pytest.mark.parametrize(
     "quoted_identifier",
     ["[amount (gross]", "`amount (gross`"],

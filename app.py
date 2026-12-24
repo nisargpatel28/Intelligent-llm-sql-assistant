@@ -103,6 +103,38 @@ def _sql_parentheses_are_balanced(sql: str) -> bool:
     return depth == 0 and quote is None
 
 
+def _sql_code_without_quoted_regions(sql: str) -> str:
+    code = []
+    quote = None
+    index = 0
+
+    while index < len(sql):
+        char = sql[index]
+        if quote:
+            if char == quote:
+                if (
+                    quote != "]"
+                    and index + 1 < len(sql)
+                    and sql[index + 1] == quote
+                ):
+                    code.extend((" ", " "))
+                    index += 2
+                    continue
+                quote = None
+            code.append(" ")
+        elif char in ("'", '"', "`"):
+            quote = char
+            code.append(" ")
+        elif char == "[":
+            quote = "]"
+            code.append(" ")
+        else:
+            code.append(char)
+        index += 1
+
+    return "".join(code)
+
+
 def validate_sql_query(sql: str) -> Tuple[bool, Optional[str]]:
     """
     Validate SQL query for security and syntax issues.
@@ -112,10 +144,11 @@ def validate_sql_query(sql: str) -> Tuple[bool, Optional[str]]:
         return False, "Empty or invalid SQL query provided"
     
     sql_upper = sql.upper().strip()
+    sql_code_upper = _sql_code_without_quoted_regions(sql).upper()
     
     # Check for dangerous keywords
     for keyword in DANGEROUS_KEYWORDS:
-        if re.search(rf'\b{keyword}\b', sql_upper):
+        if re.search(rf'\b{keyword}\b', sql_code_upper):
             return False, f"⛔ Query contains forbidden operation: {keyword}. Only SELECT queries are allowed."
     
     # Check if it starts with a read-only SELECT or WITH...SELECT statement
