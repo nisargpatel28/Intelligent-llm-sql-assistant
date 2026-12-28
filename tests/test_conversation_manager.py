@@ -19,6 +19,14 @@ def test_get_context_rejects_negative_limit(tmp_path):
         manager.get_context("user-1", limit=-1)
 
 
+def test_get_recent_context_rejects_negative_hours(tmp_path):
+    manager = ConversationManager(str(tmp_path / "conversation.db"))
+    manager.add_message("user-1", "user", "hello")
+
+    with pytest.raises(ValueError, match="Context hours must be non-negative"):
+        manager.get_recent_context("user-1", hours=-1)
+
+
 @pytest.mark.parametrize(
     ("search_query", "matching_content"),
     [

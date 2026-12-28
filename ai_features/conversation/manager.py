@@ -131,6 +131,9 @@ class ConversationManager:
 
     def get_recent_context(self, user_id: str, hours: int = 24) -> List[Dict]:
         """Get context from the last N hours"""
+        if hours < 0:
+            raise ValueError("Context hours must be non-negative")
+
         conn = sqlite3.connect(self.db_path)
         cursor = conn.cursor()
 
