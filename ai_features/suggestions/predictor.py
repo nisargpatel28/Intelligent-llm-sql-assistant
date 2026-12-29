@@ -266,6 +266,9 @@ class QueryPredictor:
 
     def get_popular_queries(self, limit: int = 10) -> List[Dict]:
         """Get most popular queries across all users"""
+        if limit < 0:
+            raise ValueError("Query limit must be non-negative")
+
         conn = sqlite3.connect(self.db_path)
         cursor = conn.cursor()
 
