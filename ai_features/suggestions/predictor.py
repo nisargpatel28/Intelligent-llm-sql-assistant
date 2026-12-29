@@ -124,7 +124,7 @@ class QueryPredictor:
         cursor.execute("""
             SELECT DISTINCT query, COUNT(*) as frequency
             FROM query_history
-            WHERE user_id = ? AND query LIKE ? ESCAPE '\\'
+            WHERE user_id = ? AND query LIKE ? ESCAPE '\\' AND success = 1
             GROUP BY query
             ORDER BY frequency DESC
             LIMIT 5
